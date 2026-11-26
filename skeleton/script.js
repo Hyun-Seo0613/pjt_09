@@ -7,11 +7,16 @@ const authors = authorRawData
 const books = bookRawData
 const favoriteBooks = new Set()
 let currentBooks = books.slice()
+let currentPage = 1
+let showingWholeLibrary = true
+const booksPerPage = 12
 
 const fallbackCover = 'stack-of-books.svg'
 const bookList = document.querySelector('#book-list-row')
 const favoritesList = document.querySelector('#favorites-list-row')
 const resultSummary = document.querySelector('#result-summary')
+const paginationNav = document.querySelector('#paging-nav')
+const paginationList = paginationNav.querySelector('.pagination')
 const searchInput = document.querySelector('#search-input')
 const searchField = document.querySelector('#search-field')
 
@@ -89,12 +94,49 @@ function createBookCard(book) {
   return column
 }
 
-function renderBooks(list, summary = `전체 ${list.length}권의 책을 소개해요.`) {
+function renderBooks(list, summary = `전체 ${list.length}권의 책을 소개해요.`, isWholeLibrary = false) {
   currentBooks = list
+  showingWholeLibrary = isWholeLibrary
+  const visibleBooks = isWholeLibrary
+    ? list.slice((currentPage - 1) * booksPerPage, currentPage * booksPerPage)
+    : list
   const fragment = document.createDocumentFragment()
-  list.forEach((book) => fragment.append(createBookCard(book)))
+  visibleBooks.forEach((book) => fragment.append(createBookCard(book)))
   bookList.replaceChildren(fragment)
   resultSummary.textContent = summary
+  renderPagination(isWholeLibrary ? list.length : 0)
+}
+
+function renderPagination(totalBooks) {
+  paginationList.replaceChildren()
+  const pageCount = Math.ceil(totalBooks / booksPerPage)
+  paginationNav.hidden = pageCount <= 1
+  if (pageCount <= 1) return
+
+  const addPageButton = ({ label, page, active = false, disabled = false, accessibleLabel = label }) => {
+    const item = document.createElement('li')
+    item.className = `page-item${active ? ' active' : ''}${disabled ? ' disabled' : ''}`
+    const button = document.createElement('button')
+    button.className = 'page-link'
+    button.type = 'button'
+    button.textContent = label
+    button.setAttribute('aria-label', accessibleLabel)
+    if (active) button.setAttribute('aria-current', 'page')
+    button.disabled = disabled
+    button.addEventListener('click', () => {
+      currentPage = page
+      renderBooks(books, `전체 ${books.length}권의 책을 소개해요.`, true)
+      document.querySelector('#library-title').scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+    item.append(button)
+    paginationList.append(item)
+  }
+
+  addPageButton({ label: '‹', page: currentPage - 1, disabled: currentPage === 1, accessibleLabel: '이전 페이지' })
+  for (let page = 1; page <= pageCount; page += 1) {
+    addPageButton({ label: String(page), page, active: page === currentPage, accessibleLabel: `${page}페이지` })
+  }
+  addPageButton({ label: '›', page: currentPage + 1, disabled: currentPage === pageCount, accessibleLabel: '다음 페이지' })
 }
 
 function renderFavorites() {
@@ -127,7 +169,7 @@ function toggleFavorite(book) {
   if (favoriteBooks.has(book)) favoriteBooks.delete(book)
   else favoriteBooks.add(book)
 
-  renderBooks(currentBooks, resultSummary.textContent)
+  renderBooks(currentBooks, resultSummary.textContent, showingWholeLibrary)
   renderFavorites()
 
   if (favoriteBooks.size === 0 && !document.querySelector('#favorites-container').classList.contains('d-none')) {
@@ -158,13 +200,15 @@ function searchBooks() {
   const summary = results.length
     ? `“${query}” 검색 결과 ${results.length}권`
     : `“${query}”에 해당하는 책을 찾지 못했어요.`
+  currentPage = 1
   renderBooks(results, summary)
 }
 
 function resetSearch() {
   searchInput.value = ''
   searchField.value = 'all'
-  renderBooks(books)
+  currentPage = 1
+  renderBooks(books, `전체 ${books.length}권의 책을 소개해요.`, true)
 }
 
 const viewContainers = {
@@ -264,4 +308,4 @@ navigationButtons.favorites.addEventListener('click', () => switchView('favorite
 navigationButtons.create.addEventListener('click', () => switchView('create'))
 document.querySelector('#cancel-create').addEventListener('click', () => switchView('home'))
 document.querySelector('#create-form').addEventListener('submit', addBook)
-renderBooks(books)
+renderBooks(books, `전체 ${books.length}권의 책을 소개해요.`, true)

@@ -27,6 +27,7 @@ body {
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 a { color: inherit; text-decoration: none; }
+[hidden] { display: none !important; }
 
 .container-xxl { max-width: 1320px; }
 .site-header { border-bottom: 1px solid rgba(43, 48, 40, .08); background: rgba(247, 245, 240, .94); }
