@@ -2,19 +2,24 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import threading
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 from urllib.request import Request, urlopen
+import uuid
 
 
 ROOT = Path(__file__).resolve().parent
+REVIEWS_PATH = ROOT / "data" / "reviews.json"
 OPENAI_API_URL = "https://api.openai.com/v1/responses"
 MODEL = os.environ.get("OPENAI_MODEL", "gpt-6.2-astra")
 MAX_BODY_BYTES = 20_000
+review_lock = threading.Lock()
 
 TASK_INSTRUCTIONS = {
     "analysis": (
@@ -75,6 +80,17 @@ class ReadingRoomHandler(SimpleHTTPRequestHandler):
             self.send_json(200, {"ai_enabled": bool(os.environ.get("OPENAI_API_KEY"))})
             return
 
+        if parsed.path == "/api/reviews":
+            book_id = parse_qs(parsed.query).get("bookId", [""])[0]
+            if not book_id:
+                self.send_json(400, {"error": "도서 정보가 필요합니다."})
+                return
+            with review_lock:
+                reviews = self.read_reviews()
+            matching = [review for review in reviews if review["book_id"] == book_id]
+            self.send_json(200, {"reviews": matching})
+            return
+
         super().do_GET()
 
     def do_POST(self):
@@ -85,10 +101,56 @@ class ReadingRoomHandler(SimpleHTTPRequestHandler):
             self.send_json(400, {"error": str(error)})
             return
 
-        if parsed.path == "/api/ai":
+        if parsed.path == "/api/reviews":
+            self.create_review(payload)
+        elif parsed.path == "/api/ai":
             self.create_ai_response(payload)
         else:
             self.send_json(404, {"error": "요청한 기능을 찾을 수 없습니다."})
+
+    def read_reviews(self) -> list[dict]:
+        if not REVIEWS_PATH.exists():
+            return []
+        try:
+            contents = json.loads(REVIEWS_PATH.read_text(encoding="utf-8"))
+            return contents if isinstance(contents, list) else []
+        except (OSError, json.JSONDecodeError):
+            return []
+
+    def create_review(self, payload: dict) -> None:
+        book_id = payload.get("bookId")
+        name = payload.get("name")
+        review_text = payload.get("text")
+        rating = payload.get("rating")
+        if not isinstance(book_id, str) or not book_id.strip() or len(book_id) > 500:
+            self.send_json(400, {"error": "도서 정보를 확인해 주세요."})
+            return
+        if not isinstance(name, str) or not name.strip() or len(name.strip()) > 40:
+            self.send_json(400, {"error": "이름은 1자 이상 40자 이하로 입력해 주세요."})
+            return
+        if not isinstance(review_text, str) or not 5 <= len(review_text.strip()) <= 800:
+            self.send_json(400, {"error": "감상평은 5자 이상 800자 이하로 입력해 주세요."})
+            return
+        if isinstance(rating, bool) or not isinstance(rating, int) or not 1 <= rating <= 5:
+            self.send_json(400, {"error": "별점은 1점부터 5점까지 선택해 주세요."})
+            return
+
+        review = {
+            "id": uuid.uuid4().hex,
+            "book_id": book_id.strip(),
+            "name": name.strip(),
+            "rating": rating,
+            "text": review_text.strip(),
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        }
+        with review_lock:
+            REVIEWS_PATH.parent.mkdir(parents=True, exist_ok=True)
+            reviews = self.read_reviews()
+            reviews.insert(0, review)
+            temporary_path = REVIEWS_PATH.with_suffix(".tmp")
+            temporary_path.write_text(json.dumps(reviews, ensure_ascii=False, indent=2), encoding="utf-8")
+            temporary_path.replace(REVIEWS_PATH)
+        self.send_json(201, {"review": review})
 
     def create_ai_response(self, payload: dict) -> None:
         api_key = os.environ.get("OPENAI_API_KEY")
