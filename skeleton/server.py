@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent
 REVIEWS_PATH = ROOT / "data" / "reviews.json"
 OPENAI_BASE_URL = "https://api.openai.com/v1"
 GMS_BASE_URL = "https://gms.ssafy.io/gmsapi/api.openai.com/v1"
-DEFAULT_MODEL = "gpt-6.2-astra"
+DEFAULT_MODEL = "gpt-4.1"
 MAX_BODY_BYTES = 20_000
 review_lock = threading.Lock()
 
@@ -224,13 +224,14 @@ class ReadingRoomHandler(SimpleHTTPRequestHandler):
 
         request_body = json.dumps({
             "model": model,
-            "instructions": TASK_INSTRUCTIONS[task],
-            "input": input_text,
-            "max_output_tokens": 1_000,
-            "store": False,
+            "messages": [
+                {"role": "system", "content": TASK_INSTRUCTIONS[task]},
+                {"role": "user", "content": input_text},
+            ],
+            "max_tokens": 1_000,
         }).encode("utf-8")
         request = Request(
-            f"{api_base_url}/responses",
+            f"{api_base_url}/chat/completions",
             data=request_body,
             headers={
                 "Authorization": f"Bearer {api_key}",
@@ -249,16 +250,8 @@ class ReadingRoomHandler(SimpleHTTPRequestHandler):
             self.send_json(502, {"error": "AI 서버에 연결하지 못했습니다. 연결 상태를 확인한 뒤 다시 시도해 주세요."})
             return
 
-        output_text = result.get("output_text", "")
-        if not output_text:
-            output_parts = []
-            for item in result.get("output", []):
-                if item.get("type") != "message":
-                    continue
-                for content in item.get("content", []):
-                    if content.get("type") == "output_text":
-                        output_parts.append(content.get("text", ""))
-            output_text = "\n".join(output_parts)
+        choices = result.get("choices", [])
+        output_text = choices[0].get("message", {}).get("content", "") if choices else ""
         if not output_text:
             self.send_json(502, {"error": "AI가 표시할 내용을 반환하지 않았습니다. 다시 시도해 주세요."})
             return

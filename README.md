@@ -26,7 +26,7 @@ python server.py
 
 ## AI 설정
 
-명세서는 사용할 생성형 AI 서비스를 자유롭게 선택하고, 제공된 GPT API Key를 사용할 때 기능별 지정 모델을 쓰도록 안내합니다. SSAFY GMS 키를 사용할 경우 `.env.example`을 `skeleton/.env`로 복사한 뒤 `GMS_API_KEY`를 채웁니다. 서버는 이 파일을 읽어 GMS OpenAI 호환 Responses API로 요청하며, 키는 브라우저에 전달하지 않습니다. `GMS_BASE_URL`과 `GMS_MODEL`은 GMS 계정에서 제공된 주소와 모델에 맞게 바꿀 수 있습니다.
+명세서는 사용할 생성형 AI 서비스를 자유롭게 선택하고, 제공된 GPT API Key를 사용할 때 기능별 지정 모델을 쓰도록 안내합니다. SSAFY GMS 키를 사용할 경우 `.env.example`을 `skeleton/.env`로 복사한 뒤 `GMS_API_KEY`를 채웁니다. 서버는 이 파일을 읽어 GMS OpenAI 호환 Chat Completions API로 요청하며, 키는 브라우저에 전달하지 않습니다. 기본 모델은 GMS에서 확인한 `gpt-4.1`이며, `GMS_BASE_URL`과 `GMS_MODEL`로 바꿀 수 있습니다.
 
 ```powershell
 if (-not (Test-Path skeleton\.env)) { Copy-Item .env.example skeleton\.env }
