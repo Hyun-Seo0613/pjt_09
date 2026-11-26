@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent
 REVIEWS_PATH = ROOT / "data" / "reviews.json"
 OPENAI_BASE_URL = "https://api.openai.com/v1"
 GMS_BASE_URL = "https://gms.ssafy.io/gmsapi/api.openai.com/v1"
-DEFAULT_MODEL = "gpt-4.1"
+DEFAULT_MODEL = "gpt-5-nano"
 MAX_BODY_BYTES = 20_000
 review_lock = threading.Lock()
 
