@@ -22,6 +22,7 @@
         <nav class="main-nav" aria-label="주요 메뉴">
           <button class="nav-link is-active" id="home-nav" type="button" aria-current="page">둘러보기</button>
           <button class="nav-link" id="favorites-nav" type="button">내 보관함</button>
+          <button class="nav-link" id="studio-nav" type="button">AI 작업실</button>
           <button class="nav-link" id="create-nav" type="button">책 등록</button>
         </nav>
         <div class="header-note"><span class="status-dot" aria-hidden="true"></span> 오늘도 한 페이지</div>
@@ -126,6 +127,40 @@
         </div>
       </section>
 
+      <section id="studio-container" class="form-section d-none" aria-labelledby="studio-title">
+        <div class="form-heading">
+          <p class="eyebrow section-eyebrow">A SMALL WRITING ROOM</p>
+          <h2 id="studio-title">이야기의 다음 장면을 찾아요<span class="heading-period">.</span></h2>
+          <p>아이디어를 넓히고, 플롯을 정리하고, 문장을 다듬어보세요.</p>
+        </div>
+        <div id="ai-availability" class="ai-availability" role="status">AI 연결 상태를 확인하고 있어요.</div>
+        <div class="form-card studio-card">
+          <form id="studio-form">
+            <div class="field-group">
+              <label for="studio-task">함께할 작업</label>
+              <select id="studio-task">
+                <option value="idea">아이디어 발상</option>
+                <option value="outline">플롯 구성</option>
+                <option value="edit">문장 교정·스타일 개선</option>
+              </select>
+            </div>
+            <div class="field-group studio-prompt-field">
+              <label for="studio-prompt">작업의 출발점을 적어주세요</label>
+              <textarea id="studio-prompt" rows="6" maxlength="3000" placeholder="예: 오래된 동네 서점이 사라질 위기야. 그곳을 지키려는 고등학생이 주인공인 따뜻한 성장 이야기를 구상하고 싶어."></textarea>
+              <span class="field-hint">최대 3,000자 · AI 요청은 서버 환경변수로 설정한 API 키를 사용합니다.</span>
+            </div>
+            <p id="studio-status" class="ai-status" role="status"></p>
+            <div class="form-actions">
+              <button id="studio-submit" type="submit" class="button-primary">AI에게 제안 받기 <span aria-hidden="true">✦</span></button>
+            </div>
+          </form>
+          <section id="studio-output" class="ai-output" aria-live="polite" hidden>
+            <div class="ai-output-heading"><span>AI WRITING PARTNER</span><span aria-hidden="true">✦</span></div>
+            <div id="studio-result" class="ai-output-text"></div>
+          </section>
+        </div>
+      </section>
+
       <section id="favorites-container" class="library-section d-none" aria-labelledby="favorites-title">
         <div class="section-heading">
           <div>
@@ -150,13 +185,19 @@
         <div class="modal-content book-modal-content">
           <button type="button" class="modal-close" data-bs-dismiss="modal" aria-label="닫기">×</button>
           <div class="modal-body book-modal-body">
-            <div class="modal-cover-wrap"><img id="modal-cover" src="stack-of-books.svg" alt="책 표지"></div>
+            <div class="modal-cover-wrap"><img id="modal-cover" src="stack-of-books.png" alt="책 표지"></div>
             <div class="modal-book-copy">
               <p id="modal-category" class="eyebrow section-eyebrow">BOOK DETAILS</p>
               <h2 id="modal-title"></h2>
               <p id="modal-author" class="modal-author"></p>
               <div class="modal-rule"></div>
               <p id="modal-description" class="modal-description"></p>
+              <button type="button" id="modal-ai-button" class="button-soft" disabled>✦ AI 독서 노트 만들기</button>
+              <p id="modal-ai-status" class="ai-status" role="status"></p>
+              <section id="modal-ai-output" class="ai-output modal-ai-output" aria-live="polite" hidden>
+                <div class="ai-output-heading"><span>AI READING NOTES</span><span aria-hidden="true">✦</span></div>
+                <div id="modal-ai-result" class="ai-output-text"></div>
+              </section>
               <button type="button" class="button-primary modal-done" data-bs-dismiss="modal">책장으로 돌아가기 <span aria-hidden="true">↗</span></button>
             </div>
           </div>

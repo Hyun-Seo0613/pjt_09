@@ -9,6 +9,8 @@ const favoriteBooks = new Set()
 let currentBooks = books.slice()
 let currentPage = 1
 let showingWholeLibrary = true
+let activeBook = null
+let aiAvailable = false
 const booksPerPage = 12
 
 const fallbackCover = 'stack-of-books.png'
@@ -150,6 +152,7 @@ function renderFavorites() {
 }
 
 function openBookDetails(book) {
+  activeBook = book
   const modalCover = document.querySelector('#modal-cover')
   modalCover.alt = `${book.title} 표지`
   modalCover.onerror = () => {
@@ -160,9 +163,104 @@ function openBookDetails(book) {
   document.querySelector('#modal-title').textContent = book.title
   document.querySelector('#modal-author').textContent = findAuthor(book.authorId)
   document.querySelector('#modal-description').textContent = book.description
+  document.querySelector('#modal-ai-output').hidden = true
+  setAIStatus('#modal-ai-status', '')
+  document.querySelector('#modal-ai-button').disabled = !aiAvailable
 
   const modal = bootstrap.Modal.getOrCreateInstance(document.querySelector('#book-details-modal'))
   modal.show()
+}
+
+function setAIStatus(selector, message, state = '') {
+  const status = document.querySelector(selector)
+  status.textContent = message
+  status.classList.toggle('is-error', state === 'error')
+  status.classList.toggle('is-success', state === 'success')
+}
+
+async function requestAI(payload, { button, statusSelector, outputSelector, resultSelector, idleLabel }) {
+  if (!aiAvailable) {
+    setAIStatus(statusSelector, '서버에서 OPENAI_API_KEY를 설정하면 사용할 수 있어요.', 'error')
+    return
+  }
+
+  button.disabled = true
+  button.textContent = '응답을 준비하고 있어요…'
+  setAIStatus(statusSelector, '요청을 보내고 있어요. 잠시만 기다려 주세요.')
+  document.querySelector(outputSelector).hidden = true
+
+  try {
+    const response = await fetch('/api/ai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+    const result = await response.json()
+    if (!response.ok) throw new Error(result.error || 'AI 응답을 받지 못했습니다.')
+
+    document.querySelector(resultSelector).textContent = result.text
+    document.querySelector(outputSelector).hidden = false
+    setAIStatus(statusSelector, '책의 소개와 입력한 내용을 바탕으로 만든 제안이에요.', 'success')
+  } catch (error) {
+    setAIStatus(statusSelector, error.message || 'AI 요청에 실패했습니다. 잠시 후 다시 시도해 주세요.', 'error')
+  } finally {
+    button.disabled = !aiAvailable
+    button.textContent = idleLabel
+  }
+}
+
+async function checkAIAvailability() {
+  const availability = document.querySelector('#ai-availability')
+  const buttons = [document.querySelector('#studio-submit'), document.querySelector('#modal-ai-button')]
+  try {
+    const response = await fetch('/api/health')
+    const result = await response.json()
+    aiAvailable = Boolean(result.ai_enabled)
+    availability.textContent = aiAvailable
+      ? 'AI 연결을 사용할 수 있어요. 결과는 입력한 책 소개와 요청을 바탕으로 생성됩니다.'
+      : 'AI 기능은 서버에 OPENAI_API_KEY를 설정한 뒤 사용할 수 있어요.'
+    availability.classList.toggle('is-ready', aiAvailable)
+    availability.classList.toggle('is-offline', !aiAvailable)
+    buttons.forEach((button) => { button.disabled = !aiAvailable })
+  } catch {
+    aiAvailable = false
+    availability.textContent = 'server.py로 앱을 실행하면 AI와 리뷰 기능을 사용할 수 있어요.'
+    availability.classList.add('is-offline')
+    buttons.forEach((button) => { button.disabled = true })
+  }
+}
+
+function runBookAnalysis() {
+  if (!activeBook) return
+  requestAI({
+    task: 'analysis',
+    bookTitle: activeBook.title,
+    author: findAuthor(activeBook.authorId),
+    description: activeBook.description,
+  }, {
+    button: document.querySelector('#modal-ai-button'),
+    statusSelector: '#modal-ai-status',
+    outputSelector: '#modal-ai-output',
+    resultSelector: '#modal-ai-result',
+    idleLabel: '✦ AI 독서 노트 만들기',
+  })
+}
+
+function requestWritingHelp(event) {
+  event.preventDefault()
+  const prompt = document.querySelector('#studio-prompt').value.trim()
+  if (!prompt) {
+    setAIStatus('#studio-status', '작업의 출발점을 먼저 적어주세요.', 'error')
+    document.querySelector('#studio-prompt').focus()
+    return
+  }
+  requestAI({ task: document.querySelector('#studio-task').value, prompt }, {
+    button: document.querySelector('#studio-submit'),
+    statusSelector: '#studio-status',
+    outputSelector: '#studio-output',
+    resultSelector: '#studio-result',
+    idleLabel: 'AI에게 제안 받기 ✦',
+  })
 }
 
 function toggleFavorite(book) {
@@ -214,11 +312,13 @@ function resetSearch() {
 const viewContainers = {
   home: document.querySelector('#home-container'),
   favorites: document.querySelector('#favorites-container'),
+  studio: document.querySelector('#studio-container'),
   create: document.querySelector('#create-container'),
 }
 const navigationButtons = {
   home: document.querySelector('#home-nav'),
   favorites: document.querySelector('#favorites-nav'),
+  studio: document.querySelector('#studio-nav'),
   create: document.querySelector('#create-nav'),
 }
 
@@ -305,7 +405,11 @@ searchInput.addEventListener('keydown', (event) => {
 document.querySelector('#reset-search').addEventListener('click', resetSearch)
 navigationButtons.home.addEventListener('click', () => switchView('home'))
 navigationButtons.favorites.addEventListener('click', () => switchView('favorites'))
+navigationButtons.studio.addEventListener('click', () => switchView('studio'))
 navigationButtons.create.addEventListener('click', () => switchView('create'))
 document.querySelector('#cancel-create').addEventListener('click', () => switchView('home'))
 document.querySelector('#create-form').addEventListener('submit', addBook)
+document.querySelector('#modal-ai-button').addEventListener('click', runBookAnalysis)
+document.querySelector('#studio-form').addEventListener('submit', requestWritingHelp)
+checkAIAvailability()
 renderBooks(books, `전체 ${books.length}권의 책을 소개해요.`, true)
