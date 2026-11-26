@@ -84,7 +84,7 @@ a { color: inherit; text-decoration: none; }
 .search-field svg { width: 17px; height: 17px; flex: 0 0 auto; fill: none; stroke: #83877c; stroke-width: 1.6; }
 .search-field input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 12px; }
 .search-field input::placeholder { color: #9a9b93; }
-.search-submit { border: 0; padding: 9px 20px; border-radius: 4px; color: #fff; background: var(--green); font-size: 11px; transition: background .16s ease; }
+.search-submit { flex: 0 0 auto; border: 0; padding: 9px 20px; border-radius: 4px; color: #fff; background: var(--green); font-size: 11px; white-space: nowrap; transition: background .16s ease; }
 .search-submit:hover, .button-primary:hover { background: var(--green-deep); }
 .search-select { min-width: 94px; padding: 9px 24px 9px 11px; border: 1px solid var(--line); border-radius: 4px; color: #5d6259; background-color: #fff; font-size: 11px; }
 .reset-search { border: 0; padding: 8px 10px; color: #777a70; background: transparent; font-size: 11px; }
