@@ -106,6 +106,28 @@ function resetSearch() {
   renderBooks(books)
 }
 
+const viewContainers = {
+  home: document.querySelector('#home-container'),
+  create: document.querySelector('#create-container'),
+}
+const navigationButtons = {
+  home: document.querySelector('#home-nav'),
+  create: document.querySelector('#create-nav'),
+}
+
+function switchView(view) {
+  Object.entries(viewContainers).forEach(([name, container]) => {
+    container.classList.toggle('d-none', name !== view)
+  })
+  Object.entries(navigationButtons).forEach(([name, button]) => {
+    const isActive = name === view
+    button.classList.toggle('is-active', isActive)
+    if (isActive) button.setAttribute('aria-current', 'page')
+    else button.removeAttribute('aria-current')
+  })
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
 document.querySelector('#hero-book-count').textContent = String(books.length)
 document.querySelector('#hero-category-count').textContent = String(categories.length)
 document.querySelector('#search-button').addEventListener('click', searchBooks)
@@ -113,4 +135,7 @@ searchInput.addEventListener('keydown', (event) => {
   if (event.key === 'Enter') searchBooks()
 })
 document.querySelector('#reset-search').addEventListener('click', resetSearch)
+navigationButtons.home.addEventListener('click', () => switchView('home'))
+navigationButtons.create.addEventListener('click', () => switchView('create'))
+document.querySelector('#cancel-create').addEventListener('click', () => switchView('home'))
 renderBooks(books)
