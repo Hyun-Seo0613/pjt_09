@@ -57,7 +57,7 @@ python server.py
 │   ├── books.js                # 제공 도서 데이터
 │   ├── authors.js              # 제공 작가 데이터
 │   └── categories.js           # 제공 분야 데이터
-└── deliverables/
+└── 산출물/
     ├── README.md               # 산출물 색인
     ├── requirement-analysis.md # 명세 분석과 대응표
     ├── ui-references.md        # 참고 사이트와 적용한 UI 장점
@@ -67,14 +67,14 @@ python server.py
 
 ## 명세서 결과물
 
-명세서 1.6 제출물을 [산출물 안내](deliverables/README.md)에 모았습니다. 요구사항별 구현 상태와 확인 화면은 [명세서 분석표](deliverables/requirement-analysis.md), 참고 사이트·선택한 장점·적용 화면은 [UI 참고 조사](deliverables/ui-references.md)에서 확인할 수 있습니다.
+명세서 1.6 제출물을 [산출물 안내](산출물/README.md)에 모았습니다. 요구사항별 구현 상태와 확인 화면은 [명세서 분석표](산출물/requirement-analysis.md), 참고 사이트·선택한 장점·적용 화면은 [UI 참고 조사](산출물/ui-references.md)에서 확인할 수 있습니다.
 
 ## Git 작업 방식
 
 - 기존 연결 저장소의 `master`를 기본 브랜치로 사용했습니다. 요청에 따라 기능 단위로 변경하고 각 커밋을 GitLab `origin/master`에 푸시했습니다.
 - 커밋 제목은 요구사항 번호와 기능 내용을 포함합니다. 도서 데이터 추가, 검색, 등록 화면, 즐겨찾기, 모달, 페이지 기능, AI, 리뷰를 각각 나누어 기록했습니다.
 - 구현 커밋과 푸시 내역은 저장소의 [GitLab 커밋 페이지](https://lab.ssafy.com/hyunseo0613/pjt_09/-/commits/master)에서 확인할 수 있습니다.
-- 요구사항별 커밋 ID는 [Git 작업 기록](deliverables/git-workflow.md)과 [산출물 안내](deliverables/README.md)에 정리했습니다.
+- 요구사항별 커밋 ID는 [Git 작업 기록](산출물/git-workflow.md)과 [산출물 안내](산출물/README.md)에 정리했습니다.
 
 ## 학습 내용
 

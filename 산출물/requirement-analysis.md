@@ -36,7 +36,7 @@
 | 명세서 산출물 | 제출 위치 | 확인 |
 | --- | --- | --- |
 | 프로젝트 전체 소스 코드 | `skeleton/` — HTML, JavaScript, Python 서버, CSS, 제공 데이터, 대체 이미지 | 포함 |
-| 요구사항별 실행 화면 캡처 | `deliverables/screenshots/` — F901부터 F908까지, 검색 기준별·입력 오류·빈 보관함 포함 | 포함 |
+| 요구사항별 실행 화면 캡처 | `산출물/screenshots/` — F901부터 F908까지, 검색 기준별·입력 오류·빈 보관함 포함 | 포함 |
 | README.md | 저장소 루트 `README.md` — 기능, 실행, 설정, 학습 내용, 느낀 점 포함 | 포함 |
 | UI 참고 및 장점 조사 | [ui-references.md](ui-references.md) | 포함 |
 | 상세 분석·검증 경로 | 현재 문서 | 포함 |
