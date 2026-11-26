@@ -1,4 +1,4 @@
-"""Serve the reading-room app, community reviews, and optional OpenAI features."""
+"""Serve the reading-room app, community reviews, and optional GMS/OpenAI features."""
 
 from __future__ import annotations
 
@@ -16,10 +16,48 @@ import uuid
 
 ROOT = Path(__file__).resolve().parent
 REVIEWS_PATH = ROOT / "data" / "reviews.json"
-OPENAI_API_URL = "https://api.openai.com/v1/responses"
-MODEL = os.environ.get("OPENAI_MODEL", "gpt-6.2-astra")
+OPENAI_BASE_URL = "https://api.openai.com/v1"
+GMS_BASE_URL = "https://gms.ssafy.io/gmsapi/api.openai.com/v1"
+DEFAULT_MODEL = "gpt-6.2-astra"
 MAX_BODY_BYTES = 20_000
 review_lock = threading.Lock()
+
+
+def load_local_env() -> None:
+    """Load project and skeleton .env files without replacing OS values."""
+    for env_path in (ROOT / ".env", ROOT.parent / ".env"):
+        if not env_path.is_file():
+            continue
+        for raw_line in env_path.read_text(encoding="utf-8-sig").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            name, value = line.split("=", 1)
+            name = name.strip()
+            value = value.strip()
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+                value = value[1:-1]
+            if name and value and name not in os.environ:
+                os.environ[name] = value
+
+
+load_local_env()
+
+
+def ai_settings() -> tuple[str | None, str, str]:
+    """Return credentials, endpoint, and model for GMS or direct OpenAI use."""
+    gms_key = os.environ.get("GMS_API_KEY") or os.environ.get("GMS_KEY")
+    if gms_key:
+        return (
+            gms_key,
+            os.environ.get("GMS_BASE_URL", GMS_BASE_URL).rstrip("/"),
+            os.environ.get("GMS_MODEL") or os.environ.get("OPENAI_MODEL", DEFAULT_MODEL),
+        )
+    return (
+        os.environ.get("OPENAI_API_KEY"),
+        os.environ.get("OPENAI_BASE_URL", OPENAI_BASE_URL).rstrip("/"),
+        os.environ.get("OPENAI_MODEL", DEFAULT_MODEL),
+    )
 
 TASK_INSTRUCTIONS = {
     "analysis": (
@@ -77,7 +115,7 @@ class ReadingRoomHandler(SimpleHTTPRequestHandler):
     def do_GET(self):
         parsed = urlsplit(self.path)
         if parsed.path == "/api/health":
-            self.send_json(200, {"ai_enabled": bool(os.environ.get("OPENAI_API_KEY"))})
+            self.send_json(200, {"ai_enabled": bool(ai_settings()[0])})
             return
 
         if parsed.path == "/api/reviews":
@@ -153,10 +191,10 @@ class ReadingRoomHandler(SimpleHTTPRequestHandler):
         self.send_json(201, {"review": review})
 
     def create_ai_response(self, payload: dict) -> None:
-        api_key = os.environ.get("OPENAI_API_KEY")
+        api_key, api_base_url, model = ai_settings()
         task = payload.get("task")
         if not api_key:
-            self.send_json(503, {"error": "AI 기능을 사용하려면 서버에 OPENAI_API_KEY를 설정해 주세요."})
+            self.send_json(503, {"error": "AI 기능을 사용하려면 skeleton/.env에 GMS_API_KEY를 설정해 주세요."})
             return
         if not isinstance(task, str) or task not in TASK_INSTRUCTIONS:
             self.send_json(400, {"error": "지원하지 않는 AI 작업입니다."})
@@ -185,14 +223,14 @@ class ReadingRoomHandler(SimpleHTTPRequestHandler):
             input_text = user_prompt.strip()
 
         request_body = json.dumps({
-            "model": MODEL,
+            "model": model,
             "instructions": TASK_INSTRUCTIONS[task],
             "input": input_text,
             "max_output_tokens": 1_000,
             "store": False,
         }).encode("utf-8")
         request = Request(
-            OPENAI_API_URL,
+            f"{api_base_url}/responses",
             data=request_body,
             headers={
                 "Authorization": f"Bearer {api_key}",
@@ -224,7 +262,7 @@ class ReadingRoomHandler(SimpleHTTPRequestHandler):
         if not output_text:
             self.send_json(502, {"error": "AI가 표시할 내용을 반환하지 않았습니다. 다시 시도해 주세요."})
             return
-        self.send_json(200, {"text": output_text, "model": MODEL})
+        self.send_json(200, {"text": output_text, "model": model})
 
 
 if __name__ == "__main__":

@@ -26,24 +26,22 @@ python server.py
 
 ## AI 설정
 
-AI 요청은 `skeleton/server.py`에서 OpenAI Responses API로 전달합니다. API 키는 브라우저로 보내지 않고 서버 환경변수 `OPENAI_API_KEY`에서 읽습니다. 기본 모델은 `gpt-6.2-astra`이며, 필요하면 `OPENAI_MODEL`로 바꿀 수 있습니다. `.env.example`은 설정 이름을 안내하는 예시 파일입니다.
-
-PowerShell에서 서버를 실행하기 전에 환경변수를 지정합니다.
+명세서는 사용할 생성형 AI 서비스를 자유롭게 선택하고, 제공된 GPT API Key를 사용할 때 기능별 지정 모델을 쓰도록 안내합니다. SSAFY GMS 키를 사용할 경우 `.env.example`을 `skeleton/.env`로 복사한 뒤 `GMS_API_KEY`를 채웁니다. 서버는 이 파일을 읽어 GMS OpenAI 호환 Responses API로 요청하며, 키는 브라우저에 전달하지 않습니다. `GMS_BASE_URL`과 `GMS_MODEL`은 GMS 계정에서 제공된 주소와 모델에 맞게 바꿀 수 있습니다.
 
 ```powershell
-$env:OPENAI_API_KEY = "your-api-key"
-$env:OPENAI_MODEL = "gpt-6.2-astra"
+if (-not (Test-Path skeleton\.env)) { Copy-Item .env.example skeleton\.env }
+cd skeleton
 python server.py
 ```
 
-AI 요청은 사용자가 직접 버튼을 눌렀을 때만 전송됩니다. API 사용에는 계정의 요금이 적용될 수 있습니다. 이 프로젝트는 분석 요청에 책 소개만 보내며 전체 원문을 수집하거나 저장하지 않습니다.
+직접 OpenAI API를 쓸 때는 `GMS_API_KEY`를 비우고 `OPENAI_API_KEY`를 설정하면 됩니다. 운영체제 환경변수는 `.env` 값보다 우선합니다. AI 요청은 사용자가 직접 버튼을 눌렀을 때만 전송되며 API 사용 요금이 적용될 수 있습니다. 독서 분석에는 책 소개만 전달하고 전체 원문을 수집하거나 저장하지 않습니다.
 
 ## 저장 범위와 제한
 
 - 도서 원본은 제공된 JavaScript 배열이며, 추가 도서와 즐겨찾기는 현재 브라우저 메모리에만 유지됩니다.
 - 리뷰는 `skeleton/data/reviews.json`에 기록됩니다. 이 파일은 로컬 실행 자료이므로 Git에서 제외됩니다.
 - 리뷰는 이름과 별점만 입력하면 제출할 수 있으며, 이 학습용 구현에는 로그인, 신고, 운영자 검토 기능이 없습니다. 같은 서버를 사용하는 방문자는 등록된 감상을 함께 보게 됩니다.
-- 실제 AI 응답은 OpenAI API 키와 모델 이용 권한이 있을 때 생성됩니다. 이 저장소에는 API 키를 포함하지 않습니다.
+- 실제 AI 응답은 GMS 또는 OpenAI API 키와 해당 모델 이용 권한이 있을 때 생성됩니다. 이 저장소에는 API 키를 포함하지 않습니다.
 
 ## 프로젝트 구조
 

@@ -180,7 +180,7 @@ function setAIStatus(selector, message, state = '') {
 
 async function requestAI(payload, { button, statusSelector, outputSelector, resultSelector, idleLabel }) {
   if (!aiAvailable) {
-    setAIStatus(statusSelector, '서버에서 OPENAI_API_KEY를 설정하면 사용할 수 있어요.', 'error')
+    setAIStatus(statusSelector, 'skeleton/.env에 GMS_API_KEY를 설정하면 사용할 수 있어요.', 'error')
     return
   }
 
@@ -218,7 +218,7 @@ async function checkAIAvailability() {
     aiAvailable = Boolean(result.ai_enabled)
     availability.textContent = aiAvailable
       ? 'AI 연결을 사용할 수 있어요. 결과는 입력한 책 소개와 요청을 바탕으로 생성됩니다.'
-      : 'AI 기능은 서버에 OPENAI_API_KEY를 설정한 뒤 사용할 수 있어요.'
+      : 'skeleton/.env에 GMS_API_KEY를 설정한 뒤 서버를 다시 실행해 주세요.'
     availability.classList.toggle('is-ready', aiAvailable)
     availability.classList.toggle('is-offline', !aiAvailable)
     buttons.forEach((button) => { button.disabled = !aiAvailable })
