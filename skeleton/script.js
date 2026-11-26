@@ -67,6 +67,12 @@ function createBookCard(book) {
   const actions = document.createElement('div')
   actions.className = 'book-card-actions'
 
+  const detailsButton = document.createElement('button')
+  detailsButton.className = 'details-button'
+  detailsButton.type = 'button'
+  detailsButton.textContent = '자세히 보기 ↗'
+  detailsButton.addEventListener('click', () => openBookDetails(book))
+
   const favoriteButton = document.createElement('button')
   const isFavorite = favoriteBooks.has(book)
   favoriteButton.className = `favorite-button${isFavorite ? ' is-saved' : ''}`
@@ -75,7 +81,7 @@ function createBookCard(book) {
   favoriteButton.setAttribute('aria-pressed', String(isFavorite))
   favoriteButton.textContent = isFavorite ? '♥ 담았어요' : '♡ 책장에 담기'
   favoriteButton.addEventListener('click', () => toggleFavorite(book))
-  actions.append(favoriteButton)
+  actions.append(detailsButton, favoriteButton)
 
   details.append(category, title, author, description, actions)
   card.append(coverFrame, details)
@@ -99,6 +105,22 @@ function renderFavorites() {
   const fragment = document.createDocumentFragment()
   favoriteList.forEach((book) => fragment.append(createBookCard(book)))
   favoritesList.replaceChildren(fragment)
+}
+
+function openBookDetails(book) {
+  const modalCover = document.querySelector('#modal-cover')
+  modalCover.alt = `${book.title} 표지`
+  modalCover.onerror = () => {
+    if (!modalCover.src.endsWith(fallbackCover)) modalCover.src = fallbackCover
+  }
+  modalCover.src = book.cover || fallbackCover
+  document.querySelector('#modal-category').textContent = findCategory(book.categoryId)
+  document.querySelector('#modal-title').textContent = book.title
+  document.querySelector('#modal-author').textContent = findAuthor(book.authorId)
+  document.querySelector('#modal-description').textContent = book.description
+
+  const modal = bootstrap.Modal.getOrCreateInstance(document.querySelector('#book-details-modal'))
+  modal.show()
 }
 
 function toggleFavorite(book) {

@@ -103,7 +103,9 @@ a { color: inherit; text-decoration: none; }
 .book-title { min-height: 46px; overflow: hidden; display: -webkit-box; margin: 0; color: #2d322c; font-family: var(--serif); font-size: 16px; font-weight: 700; letter-spacing: -.05em; line-height: 1.55; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .book-author { margin: 5px 0 0; color: #85877d; font-size: 10px; }
 .book-description { display: -webkit-box; overflow: hidden; margin: 13px 0 0; color: #777970; font-size: 10px; line-height: 1.75; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
-.book-card-actions { display: flex; justify-content: flex-end; margin-top: auto; padding-top: 13px; }
+.book-card-actions { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 13px; border-top: 1px solid #efede6; }
+.details-button { border: 0; padding: 5px 4px 0 0; color: var(--green); background: transparent; font-size: 10px; }
+.details-button:hover { color: var(--orange); }
 .favorite-button { border: 0; padding: 5px 0 0 8px; color: #747a6d; background: transparent; font-size: 10px; transition: color .15s ease; }
 .favorite-button:hover, .favorite-button.is-saved { color: #d16e5d; }
 .empty-state { margin: 0; padding: 44px 20px; border: 1px dashed #d9d8ce; border-radius: 6px; color: #777a70; background: rgba(255, 255, 255, .45); font-size: 13px; text-align: center; }
