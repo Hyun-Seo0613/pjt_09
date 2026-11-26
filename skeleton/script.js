@@ -1,0 +1,77 @@
+/**
+ * 책장 화면의 DOM 렌더링과 사용자 동작을 담당합니다.
+ * 제공된 원본 데이터는 categories.js, authors.js, books.js에서 읽습니다.
+ */
+const categories = categoryRawData
+const authors = authorRawData
+const books = bookRawData
+
+const fallbackCover = 'stack-of-books.svg'
+const bookList = document.querySelector('#book-list-row')
+const resultSummary = document.querySelector('#result-summary')
+
+function findAuthor(authorId) {
+  return authors.find((author) => author.id === authorId)?.name ?? '작가 미상'
+}
+
+function findCategory(categoryId) {
+  return categories.find((category) => category.id === categoryId)?.name ?? '분야 미정'
+}
+
+function createBookCard(book) {
+  const column = document.createElement('div')
+  column.className = 'col-12 col-sm-6 col-md-4 col-lg-3'
+
+  const card = document.createElement('article')
+  card.className = 'book-card'
+
+  const coverFrame = document.createElement('div')
+  coverFrame.className = 'book-cover-frame'
+
+  const cover = document.createElement('img')
+  cover.className = 'book-cover'
+  cover.src = book.cover || fallbackCover
+  cover.alt = `${book.title} 표지`
+  cover.loading = 'lazy'
+  cover.addEventListener('error', () => {
+    if (cover.src.endsWith(fallbackCover)) return
+    cover.src = fallbackCover
+  }, { once: true })
+
+  coverFrame.append(cover)
+
+  const details = document.createElement('div')
+  details.className = 'book-card-details'
+
+  const category = document.createElement('p')
+  category.className = 'book-category'
+  category.textContent = findCategory(book.categoryId)
+
+  const title = document.createElement('h3')
+  title.className = 'book-title'
+  title.textContent = book.title
+
+  const author = document.createElement('p')
+  author.className = 'book-author'
+  author.textContent = findAuthor(book.authorId)
+
+  const description = document.createElement('p')
+  description.className = 'book-description'
+  description.textContent = book.description
+
+  details.append(category, title, author, description)
+  card.append(coverFrame, details)
+  column.append(card)
+  return column
+}
+
+function renderBooks(list) {
+  const fragment = document.createDocumentFragment()
+  list.forEach((book) => fragment.append(createBookCard(book)))
+  bookList.replaceChildren(fragment)
+  resultSummary.textContent = `전체 ${list.length}권의 책을 소개해요.`
+}
+
+document.querySelector('#hero-book-count').textContent = String(books.length)
+document.querySelector('#hero-category-count').textContent = String(categories.length)
+renderBooks(books)

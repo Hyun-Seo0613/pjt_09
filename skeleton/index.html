@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f4ef">
+    <meta name="description" content="읽고 싶은 책을 발견하고 나만의 책장을 만들어 보세요.">
+    <title>책장 — 오늘의 다음 페이지</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner container-xxl">
+        <a class="brand" href="#home" aria-label="책장 홈">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="brand-copy"><strong>책장</strong><small>CHAEKJANG · READING ROOM</small></span>
+        </a>
+        <nav class="main-nav" aria-label="주요 메뉴">
+          <button class="nav-link is-active" id="home-nav" type="button" aria-current="page">둘러보기</button>
+          <button class="nav-link" id="create-nav" type="button" disabled>책 등록</button>
+        </nav>
+        <div class="header-note"><span class="status-dot" aria-hidden="true"></span> 오늘도 한 페이지</div>
+      </div>
+    </header>
+
+    <main class="container-xxl page-shell">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> YOUR NEXT CHAPTER</p>
+          <h1 id="hero-title">마음이 머무는<br>책 한 권을 찾아요.</h1>
+          <p class="hero-description">천천히 둘러보고, 다시 읽고 싶은 책은<br class="desktop-break"> 나만의 책장에 담아두세요.</p>
+          <div class="hero-meta">
+            <span class="hero-meta-item"><strong id="hero-book-count">100</strong>권의 책</span>
+            <span class="meta-divider" aria-hidden="true"></span>
+            <span class="hero-meta-item"><strong id="hero-category-count">7</strong>개 분야</span>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-sun"></div>
+          <div class="hero-quote">“읽는다는 것은<br>다른 삶을 만나는 일.”<span>— 오늘의 책장</span></div>
+          <div class="hero-book hero-book-a"></div>
+          <div class="hero-book hero-book-b"></div>
+          <div class="hero-book hero-book-c"></div>
+          <div class="hero-shelf"></div>
+          <span class="hero-spark hero-spark-one">✳</span>
+          <span class="hero-spark hero-spark-two">✦</span>
+        </div>
+      </section>
+
+      <section id="home-container" class="library-section" aria-labelledby="library-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow section-eyebrow">THE READING ROOM</p>
+            <h2 id="library-title">오늘의 책장 <span class="heading-period">.</span></h2>
+          </div>
+          <p class="section-caption">한 권씩 천천히, 마음에 드는 책을 골라보세요.</p>
+        </div>
+
+        <div class="shelf-tools" aria-label="도서 검색">
+          <div class="search-field">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"></circle><path d="m16 16 4.2 4.2"></path></svg>
+            <input id="search-input" type="search" placeholder="제목, 작가, 분야로 찾아보기" autocomplete="off" aria-label="도서 검색어">
+            <button id="search-button" type="button" class="search-submit">찾기</button>
+          </div>
+          <label class="visually-hidden" for="search-field">검색 기준</label>
+          <select id="search-field" class="search-select" aria-label="검색 기준">
+            <option value="all">전체</option>
+            <option value="title">제목</option>
+            <option value="author">작가</option>
+            <option value="category">분야</option>
+          </select>
+          <button id="reset-search" type="button" class="reset-search">초기화</button>
+        </div>
+
+        <div class="list-toolbar">
+          <p id="result-summary" class="result-summary">책을 살펴보는 중</p>
+          <span class="view-label"><span class="view-dot"></span> BOOKSHELF</span>
+        </div>
+        <div id="book-list-row" class="row book-grid" aria-live="polite"></div>
+        <nav id="paging-nav" class="pagination-wrap" aria-label="도서 목록 페이지">
+          <ul class="pagination"></ul>
+        </nav>
+      </section>
+
+      <section id="create-container" class="form-section d-none" aria-labelledby="create-title">
+        <div class="form-heading">
+          <p class="eyebrow section-eyebrow">ADD TO THE SHELF</p>
+          <h2 id="create-title">새로운 책을 기록해요<span class="heading-period">.</span></h2>
+          <p>오래 간직하고 싶은 책의 정보를 채워주세요.</p>
+        </div>
+        <div class="form-card">
+          <form id="create-form" novalidate>
+            <div class="form-grid">
+              <div class="field-group">
+                <label for="title-input">책 제목 <span>*</span></label>
+                <input id="title-input" name="title" type="text" placeholder="예: 작은 것들의 신" required>
+              </div>
+              <div class="field-group">
+                <label for="author-input">작가 <span>*</span></label>
+                <input id="author-input" name="author" type="text" placeholder="작가 이름" required>
+              </div>
+              <div class="field-group field-wide">
+                <label for="img-input">표지 이미지 주소 <small>선택</small></label>
+                <input id="img-input" name="cover" type="url" placeholder="https://example.com/book-cover.jpg">
+              </div>
+              <div class="field-group field-wide">
+                <label for="desc-input">책 소개 <span>*</span></label>
+                <textarea id="desc-input" name="description" rows="5" placeholder="책을 소개하는 짧은 문장을 적어주세요." required></textarea>
+              </div>
+              <div class="field-group field-wide">
+                <label for="category-input">분야 <span>*</span></label>
+                <input id="category-input" name="category" type="text" placeholder="예: 소설/시/희곡" required>
+              </div>
+            </div>
+            <ul id="create-book-errors" class="form-errors" aria-live="polite"></ul>
+            <div class="form-actions">
+              <button type="button" id="cancel-create" class="button-quiet">돌아가기</button>
+              <button type="submit" class="button-primary">책장에 추가 <span aria-hidden="true">↗</span></button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="favorites-container" class="library-section d-none" aria-labelledby="favorites-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow section-eyebrow">SAVED FOR LATER</p>
+            <h2 id="favorites-title">마음에 담은 책 <span class="heading-period">.</span></h2>
+          </div>
+          <p class="section-caption">다시 펼쳐보고 싶은 책들이 여기에 모여요.</p>
+        </div>
+        <div id="favorites-list-row" class="row book-grid" aria-live="polite"></div>
+      </section>
+
+      <footer class="site-footer">
+        <a class="footer-brand" href="#home">책장 <span>CHAEKJANG</span></a>
+        <p>마음이 머무는 문장을 모으는 곳.</p>
+        <span>READ A LITTLE, FEEL A LOT.</span>
+      </footer>
+    </main>
+
+    <div class="modal fade" id="book-details-modal" tabindex="-1" aria-labelledby="modal-title" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content book-modal-content">
+          <button type="button" class="modal-close" data-bs-dismiss="modal" aria-label="닫기">×</button>
+          <div class="modal-body book-modal-body">
+            <div class="modal-cover-wrap"><img id="modal-cover" src="stack-of-books.svg" alt="책 표지"></div>
+            <div class="modal-book-copy">
+              <p id="modal-category" class="eyebrow section-eyebrow">BOOK DETAILS</p>
+              <h2 id="modal-title"></h2>
+              <p id="modal-author" class="modal-author"></p>
+              <div class="modal-rule"></div>
+              <p id="modal-description" class="modal-description"></p>
+              <button type="button" class="button-primary modal-done" data-bs-dismiss="modal">책장으로 돌아가기 <span aria-hidden="true">↗</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <script src="categories.js"></script>
+    <script src="authors.js"></script>
+    <script src="books.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
