@@ -128,6 +128,66 @@ function switchView(view) {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
+function showCreateErrors(messages) {
+  const errorList = document.querySelector('#create-book-errors')
+  const fragment = document.createDocumentFragment()
+  messages.forEach((message) => {
+    const item = document.createElement('li')
+    item.textContent = message
+    fragment.append(item)
+  })
+  errorList.replaceChildren(fragment)
+}
+
+function getOrCreateEntry(entries, name) {
+  const normalizedName = name.toLocaleLowerCase()
+  const existing = entries.find((entry) => entry.name.trim().toLocaleLowerCase() === normalizedName)
+  if (existing) return existing
+
+  const nextId = entries.reduce((largestId, entry) => Math.max(largestId, entry.id), 0) + 1
+  const entry = { id: nextId, name }
+  entries.push(entry)
+  return entry
+}
+
+function addBook(event) {
+  event.preventDefault()
+  showCreateErrors([])
+
+  const title = document.querySelector('#title-input').value.trim()
+  const authorName = document.querySelector('#author-input').value.trim()
+  const coverInput = document.querySelector('#img-input').value.trim()
+  const description = document.querySelector('#desc-input').value.trim()
+  const categoryName = document.querySelector('#category-input').value.trim()
+  const errors = []
+
+  if (!title) errors.push('책 제목을 입력해 주세요.')
+  if (!authorName) errors.push('작가 이름을 입력해 주세요.')
+  if (!description) errors.push('책 소개를 입력해 주세요.')
+  if (!categoryName) errors.push('분야를 입력해 주세요.')
+  if (errors.length) {
+    showCreateErrors(errors)
+    return
+  }
+
+  const author = getOrCreateEntry(authors, authorName)
+  const category = getOrCreateEntry(categories, categoryName)
+  const cover = coverInput.startsWith('http') ? coverInput : ''
+  books.unshift({
+    title,
+    description,
+    cover,
+    authorId: author.id,
+    categoryId: category.id,
+  })
+
+  document.querySelector('#hero-book-count').textContent = String(books.length)
+  document.querySelector('#hero-category-count').textContent = String(categories.length)
+  event.currentTarget.reset()
+  resetSearch()
+  switchView('home')
+}
+
 document.querySelector('#hero-book-count').textContent = String(books.length)
 document.querySelector('#hero-category-count').textContent = String(categories.length)
 document.querySelector('#search-button').addEventListener('click', searchBooks)
@@ -138,4 +198,5 @@ document.querySelector('#reset-search').addEventListener('click', resetSearch)
 navigationButtons.home.addEventListener('click', () => switchView('home'))
 navigationButtons.create.addEventListener('click', () => switchView('create'))
 document.querySelector('#cancel-create').addEventListener('click', () => switchView('home'))
+document.querySelector('#create-form').addEventListener('submit', addBook)
 renderBooks(books)
