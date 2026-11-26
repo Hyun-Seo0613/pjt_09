@@ -5,9 +5,12 @@
 const categories = categoryRawData
 const authors = authorRawData
 const books = bookRawData
+const favoriteBooks = new Set()
+let currentBooks = books.slice()
 
 const fallbackCover = 'stack-of-books.svg'
 const bookList = document.querySelector('#book-list-row')
+const favoritesList = document.querySelector('#favorites-list-row')
 const resultSummary = document.querySelector('#result-summary')
 const searchInput = document.querySelector('#search-input')
 const searchField = document.querySelector('#search-field')
@@ -61,17 +64,53 @@ function createBookCard(book) {
   description.className = 'book-description'
   description.textContent = book.description
 
-  details.append(category, title, author, description)
+  const actions = document.createElement('div')
+  actions.className = 'book-card-actions'
+
+  const favoriteButton = document.createElement('button')
+  const isFavorite = favoriteBooks.has(book)
+  favoriteButton.className = `favorite-button${isFavorite ? ' is-saved' : ''}`
+  favoriteButton.type = 'button'
+  favoriteButton.setAttribute('aria-label', isFavorite ? `${book.title} 즐겨찾기에서 제거` : `${book.title} 즐겨찾기에 추가`)
+  favoriteButton.setAttribute('aria-pressed', String(isFavorite))
+  favoriteButton.textContent = isFavorite ? '♥ 담았어요' : '♡ 책장에 담기'
+  favoriteButton.addEventListener('click', () => toggleFavorite(book))
+  actions.append(favoriteButton)
+
+  details.append(category, title, author, description, actions)
   card.append(coverFrame, details)
   column.append(card)
   return column
 }
 
-function renderBooks(list) {
+function renderBooks(list, summary = `전체 ${list.length}권의 책을 소개해요.`) {
+  currentBooks = list
   const fragment = document.createDocumentFragment()
   list.forEach((book) => fragment.append(createBookCard(book)))
   bookList.replaceChildren(fragment)
-  resultSummary.textContent = `전체 ${list.length}권의 책을 소개해요.`
+  resultSummary.textContent = summary
+}
+
+function renderFavorites() {
+  const favoriteList = Array.from(favoriteBooks)
+  const emptyMessage = document.querySelector('#favorites-empty')
+  emptyMessage.hidden = favoriteList.length > 0
+
+  const fragment = document.createDocumentFragment()
+  favoriteList.forEach((book) => fragment.append(createBookCard(book)))
+  favoritesList.replaceChildren(fragment)
+}
+
+function toggleFavorite(book) {
+  if (favoriteBooks.has(book)) favoriteBooks.delete(book)
+  else favoriteBooks.add(book)
+
+  renderBooks(currentBooks, resultSummary.textContent)
+  renderFavorites()
+
+  if (favoriteBooks.size === 0 && !document.querySelector('#favorites-container').classList.contains('d-none')) {
+    switchView('home')
+  }
 }
 
 function searchBooks() {
@@ -94,10 +133,10 @@ function searchBooks() {
     return values.some((value) => value.toLocaleLowerCase().includes(normalizedQuery))
   })
 
-  renderBooks(results)
-  resultSummary.textContent = results.length
+  const summary = results.length
     ? `“${query}” 검색 결과 ${results.length}권`
     : `“${query}”에 해당하는 책을 찾지 못했어요.`
+  renderBooks(results, summary)
 }
 
 function resetSearch() {
@@ -108,14 +147,17 @@ function resetSearch() {
 
 const viewContainers = {
   home: document.querySelector('#home-container'),
+  favorites: document.querySelector('#favorites-container'),
   create: document.querySelector('#create-container'),
 }
 const navigationButtons = {
   home: document.querySelector('#home-nav'),
+  favorites: document.querySelector('#favorites-nav'),
   create: document.querySelector('#create-nav'),
 }
 
 function switchView(view) {
+  if (view === 'favorites') renderFavorites()
   Object.entries(viewContainers).forEach(([name, container]) => {
     container.classList.toggle('d-none', name !== view)
   })
@@ -196,6 +238,7 @@ searchInput.addEventListener('keydown', (event) => {
 })
 document.querySelector('#reset-search').addEventListener('click', resetSearch)
 navigationButtons.home.addEventListener('click', () => switchView('home'))
+navigationButtons.favorites.addEventListener('click', () => switchView('favorites'))
 navigationButtons.create.addEventListener('click', () => switchView('create'))
 document.querySelector('#cancel-create').addEventListener('click', () => switchView('home'))
 document.querySelector('#create-form').addEventListener('submit', addBook)
