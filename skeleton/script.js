@@ -9,6 +9,8 @@ const books = bookRawData
 const fallbackCover = 'stack-of-books.svg'
 const bookList = document.querySelector('#book-list-row')
 const resultSummary = document.querySelector('#result-summary')
+const searchInput = document.querySelector('#search-input')
+const searchField = document.querySelector('#search-field')
 
 function findAuthor(authorId) {
   return authors.find((author) => author.id === authorId)?.name ?? '작가 미상'
@@ -72,6 +74,43 @@ function renderBooks(list) {
   resultSummary.textContent = `전체 ${list.length}권의 책을 소개해요.`
 }
 
+function searchBooks() {
+  const query = searchInput.value.trim()
+  if (!query) {
+    window.alert('검색어를 입력하세요.')
+    searchInput.focus()
+    return
+  }
+
+  const normalizedQuery = query.toLocaleLowerCase()
+  const field = searchField.value
+  const results = books.filter((book) => {
+    const searchableValues = {
+      title: book.title,
+      author: findAuthor(book.authorId),
+      category: findCategory(book.categoryId),
+    }
+    const values = field === 'all' ? Object.values(searchableValues) : [searchableValues[field]]
+    return values.some((value) => value.toLocaleLowerCase().includes(normalizedQuery))
+  })
+
+  renderBooks(results)
+  resultSummary.textContent = results.length
+    ? `“${query}” 검색 결과 ${results.length}권`
+    : `“${query}”에 해당하는 책을 찾지 못했어요.`
+}
+
+function resetSearch() {
+  searchInput.value = ''
+  searchField.value = 'all'
+  renderBooks(books)
+}
+
 document.querySelector('#hero-book-count').textContent = String(books.length)
 document.querySelector('#hero-category-count').textContent = String(categories.length)
+document.querySelector('#search-button').addEventListener('click', searchBooks)
+searchInput.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') searchBooks()
+})
+document.querySelector('#reset-search').addEventListener('click', resetSearch)
 renderBooks(books)
