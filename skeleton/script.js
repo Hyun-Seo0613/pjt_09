@@ -11,7 +11,7 @@ let currentPage = 1
 let showingWholeLibrary = true
 const booksPerPage = 12
 
-const fallbackCover = 'stack-of-books.svg'
+const fallbackCover = 'stack-of-books.png'
 const bookList = document.querySelector('#book-list-row')
 const favoritesList = document.querySelector('#favorites-list-row')
 const resultSummary = document.querySelector('#result-summary')

@@ -98,6 +98,7 @@ a { color: inherit; text-decoration: none; }
 .book-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(42, 48, 39, .09); }
 .book-cover-frame { position: relative; overflow: hidden; display: grid; place-items: center; aspect-ratio: 4 / 4.65; background: #e9e8df; }
 .book-cover { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+.book-cover[src$="stack-of-books.png"] { padding: 12px; object-fit: contain; background: #ebe9df; }
 .book-card:hover .book-cover { transform: scale(1.025); }
 .book-card-details { flex: 1; display: flex; flex-direction: column; padding: 16px 16px 18px; }
 .book-category { margin: 0 0 9px; color: #8a917f; font-size: 9px; font-weight: 600; letter-spacing: .04em; }
@@ -142,6 +143,7 @@ a { color: inherit; text-decoration: none; }
 .book-modal-body { display: grid; grid-template-columns: minmax(180px, .8fr) 1.2fr; gap: 34px; align-items: center; padding: 42px; }
 .modal-cover-wrap { overflow: hidden; display: grid; place-items: center; min-height: 310px; border-radius: 5px; background: #e9e8df; }
 .modal-cover-wrap img { width: 100%; height: 340px; object-fit: cover; }
+#modal-cover[src$="stack-of-books.png"] { padding: 12px; object-fit: contain; background: #ebe9df; }
 .modal-book-copy h2 { margin: 12px 0 5px; font-family: var(--serif); font-size: 28px; letter-spacing: -.06em; }
 .modal-author { margin: 0; color: #757970; font-size: 12px; }
 .modal-rule { width: 34px; height: 2px; margin: 23px 0; background: var(--orange); }
