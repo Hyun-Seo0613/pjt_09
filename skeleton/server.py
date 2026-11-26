@@ -229,6 +229,7 @@ class ReadingRoomHandler(SimpleHTTPRequestHandler):
                 {"role": "user", "content": input_text},
             ],
             "max_completion_tokens": 1_000,
+            "reasoning_effort": "minimal",
         }).encode("utf-8")
         request = Request(
             f"{api_base_url}/chat/completions",
