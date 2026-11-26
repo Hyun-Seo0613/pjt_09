@@ -1,93 +1,90 @@
-# pjt_09
+# 책장 — 09-pjt
 
+읽고 싶은 책을 찾고, 마음에 든 책을 보관하고, 독서 감상과 창작 아이디어를 나누는 작은 온라인 책장입니다. 프로젝트 명세서의 F901–F907을 모두 구현했고, 요청에 따라 AI 창작 지원과 독자 리뷰 기능도 확장했습니다.
 
+## 실행 방법
 
-## Getting started
+Python 3.10 이상에서 저장소 루트 기준으로 실행합니다.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://lab.ssafy.com/hyunseo0613/pjt_09.git
-git branch -M master
-git push -uf origin master
+```powershell
+cd skeleton
+python server.py
 ```
 
-## Integrate with your tools
+브라우저에서 `http://127.0.0.1:8000`을 엽니다. Python 표준 라이브러리만 사용하므로 Python 패키지 설치는 필요하지 않습니다. Bootstrap과 글꼴을 가져올 때 인터넷 연결이 필요합니다.
 
-* [Set up project integrations](https://lab.ssafy.com/hyunseo0613/pjt_09/-/settings/integrations)
+## 주요 기능
 
-## Collaborate with your team
+- **도서 탐색:** 제공된 도서 100권을 반응형 카드로 표시하고, 표지가 비었거나 읽히지 않으면 제공된 `stack-of-books.png`를 보여줍니다.
+- **검색:** 제목, 작가, 분야에서 검색하고, 검색 결과를 초기화할 수 있습니다.
+- **도서 등록:** 필수 입력을 확인하고 새 작가·분야를 데이터에 추가합니다. 명세서대로 새 도서는 브라우저를 새로고침하면 사라집니다.
+- **즐겨찾기:** 카드에서 책을 보관함에 담거나 빼고, 보관함 탭에서 확인합니다.
+- **상세 정보와 AI 독서 노트:** 책의 표지·제목·작가·분야·소개를 모달에 표시하고 소개 내용을 바탕으로 독서 관점을 생성합니다.
+- **AI 작가 작업실:** 이야기 아이디어, 플롯 구성, 문장 교정·스타일 개선을 요청합니다.
+- **독자 리뷰와 별점:** 도서별 감상과 별점을 서버에 저장하고 다른 방문자와 공유합니다.
+- **페이지 이동:** 전체 목록만 한 페이지 12권씩 표시합니다. 검색 결과와 보관함에는 적용하지 않습니다.
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+## AI 설정
 
-## Test and Deploy
+AI 요청은 `skeleton/server.py`에서 OpenAI Responses API로 전달합니다. API 키는 브라우저로 보내지 않고 서버 환경변수 `OPENAI_API_KEY`에서 읽습니다. 기본 모델은 `gpt-6.2-astra`이며, 필요하면 `OPENAI_MODEL`로 바꿀 수 있습니다. `.env.example`은 설정 이름을 안내하는 예시 파일입니다.
 
-Use the built-in continuous integration in GitLab.
+PowerShell에서 서버를 실행하기 전에 환경변수를 지정합니다.
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+```powershell
+$env:OPENAI_API_KEY = "your-api-key"
+$env:OPENAI_MODEL = "gpt-6.2-astra"
+python server.py
+```
 
-***
+AI 요청은 사용자가 직접 버튼을 눌렀을 때만 전송됩니다. API 사용에는 계정의 요금이 적용될 수 있습니다. 이 프로젝트는 분석 요청에 책 소개만 보내며 전체 원문을 수집하거나 저장하지 않습니다.
 
-# Editing this README
+## 저장 범위와 제한
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+- 도서 원본은 제공된 JavaScript 배열이며, 추가 도서와 즐겨찾기는 현재 브라우저 메모리에만 유지됩니다.
+- 리뷰는 `skeleton/data/reviews.json`에 기록됩니다. 이 파일은 로컬 실행 자료이므로 Git에서 제외됩니다.
+- 리뷰는 이름과 별점만 입력하면 제출할 수 있으며, 이 학습용 구현에는 로그인, 신고, 운영자 검토 기능이 없습니다. 같은 서버를 사용하는 방문자는 등록된 감상을 함께 보게 됩니다.
+- 실제 AI 응답은 OpenAI API 키와 모델 이용 권한이 있을 때 생성됩니다. 이 저장소에는 API 키를 포함하지 않습니다.
 
-## Suggestions for a good README
+## 프로젝트 구조
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+```text
+.
+├── skeleton/
+│   ├── index.html              # 화면 구조와 탭, 모달
+│   ├── script.js               # 도서 탐색·검색·등록·즐겨찾기·AI UI
+│   ├── reviews.js              # 리뷰·별점 화면
+│   ├── styles.css              # 반응형 책장 UI
+│   ├── server.py               # 정적 파일, AI, 리뷰 API
+│   ├── stack-of-books.png      # 표지 대체 이미지
+│   ├── books.js                # 제공 도서 데이터
+│   ├── authors.js              # 제공 작가 데이터
+│   └── categories.js           # 제공 분야 데이터
+└── deliverables/
+    ├── README.md               # 산출물 색인
+    ├── requirement-analysis.md # 명세 분석과 대응표
+    ├── ui-references.md        # 참고 사이트와 적용한 UI 장점
+    ├── git-workflow.md         # 요구사항별 원격 커밋 기록
+    └── screenshots/            # 요구사항별 실행 캡처
+```
 
-## Name
-Choose a self-explaining name for your project.
+## 명세서 결과물
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+명세서 1.6 제출물을 [산출물 안내](deliverables/README.md)에 모았습니다. 요구사항별 구현 상태와 확인 화면은 [명세서 분석표](deliverables/requirement-analysis.md), 참고 사이트·선택한 장점·적용 화면은 [UI 참고 조사](deliverables/ui-references.md)에서 확인할 수 있습니다.
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+## Git 작업 방식
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+- 기존 연결 저장소의 `master`를 기본 브랜치로 사용했습니다. 요청에 따라 기능 단위로 변경하고 각 커밋을 GitLab `origin/master`에 푸시했습니다.
+- 커밋 제목은 요구사항 번호와 기능 내용을 포함합니다. 도서 데이터 추가, 검색, 등록 화면, 즐겨찾기, 모달, 페이지 기능, AI, 리뷰를 각각 나누어 기록했습니다.
+- 구현 커밋과 푸시 내역은 저장소의 [GitLab 커밋 페이지](https://lab.ssafy.com/hyunseo0613/pjt_09/-/commits/master)에서 확인할 수 있습니다.
+- 요구사항별 커밋 ID는 [Git 작업 기록](deliverables/git-workflow.md)과 [산출물 안내](deliverables/README.md)에 정리했습니다.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+## 학습 내용
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+- `createElement`, `textContent`, `DocumentFragment`, `replaceChildren`을 사용해 데이터로 화면을 만들고, 입력값을 HTML로 해석하지 않도록 구성했습니다.
+- 책의 `authorId`와 `categoryId`를 원본 배열에 연결해 검색·카드·상세 화면에서 작가와 분야를 표시합니다.
+- 검색 결과, 전체 목록, 페이지 번호를 분리해 페이지 기능이 명세서에 지정된 전체 목록에만 적용되도록 했습니다.
+- API 키를 브라우저 코드에서 분리하고, 서버가 AI 요청을 전달하도록 구성했습니다.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+## 느낀 점
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+기능이 늘어날수록 데이터 상태와 화면 상태를 구분하는 것이 중요했습니다. 검색 결과를 다시 그릴 때 즐겨찾기 표시와 페이지 번호가 함께 유지되도록 하면서, 화면을 갱신하는 함수에 현재 보기 상태를 분명히 전달해야 한다는 점을 확인했습니다. AI 기능과 리뷰를 더하면서도 원래 명세의 DOM 과제와 산출물 요구를 추적할 수 있도록 요구사항 표와 커밋 기록을 함께 정리했습니다.
