@@ -25,6 +25,54 @@
 | F907 전체 목록 페이지 기능 | [2페이지](screenshots/F907-page-2.png) |
 | F908 추가: 독자 리뷰·별점 | [리뷰 화면](screenshots/F908-review-community.png) |
 
+## 실행 화면 미리보기
+
+각 요구사항 화면을 README 안에서 바로 확인할 수 있도록 캡처를 본문에 넣었습니다.
+
+### F901 — 반응형 도서 목록과 대체 표지
+
+![F901 데스크톱 도서 목록](screenshots/F901-book-list.png)
+
+![F901 모바일 도서 목록](screenshots/F901-mobile-list.png)
+
+### F902 — 제목·작가·분야 검색
+
+![F902 제목 검색](screenshots/F902-title-search.png)
+
+![F902 작가 검색](screenshots/F902-author-search.png)
+
+![F902 분야 검색](screenshots/F902-category-search.png)
+
+### F903 — 도서 등록 화면 전환
+
+![F903 도서 등록 탭](screenshots/F903-create-tab.png)
+
+### F904 — 필수 입력 검증과 도서 등록
+
+![F904 필수 입력 검증](screenshots/F904-validation.png)
+
+![F904 등록 도서 표시](screenshots/F904-added-book.png)
+
+### F905 — 즐겨찾기와 빈 상태
+
+![F905 즐겨찾기 보관함](screenshots/F905-favorites.png)
+
+![F905 보관함 빈 상태](screenshots/F905-empty-state.png)
+
+### F906 — 도서 상세 모달과 AI 작업실
+
+![F906 도서 상세 정보 모달](screenshots/F906-book-analysis-modal.png)
+
+![F906 AI 창작 작업실](screenshots/F906-ai-writing-room.png)
+
+### F907 — 전체 목록 페이지 이동
+
+![F907 도서 목록 2페이지](screenshots/F907-page-2.png)
+
+### F908 — 추가 독자 리뷰와 별점
+
+![F908 리뷰와 별점](screenshots/F908-review-community.png)
+
 F908은 PDF에 번호가 지정된 요구사항은 아니며, 명세서 개요와 사용자의 추가 요청을 반영한 확장 기능입니다. 리뷰 화면 캡처에는 기능 흐름을 보여주기 위해 “예시 독자”와 실제 후기가 아니라고 표시한 예시 감상을 사용했습니다. 이 예시 데이터는 저장소에 포함하지 않습니다.
 
 ## Git 작업 내역
